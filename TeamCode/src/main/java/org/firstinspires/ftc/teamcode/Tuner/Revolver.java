@@ -7,6 +7,7 @@ package org.firstinspires.ftc.teamcode.Tuner;
 //import com.acmerobotics.dashboard.config.Config;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -19,8 +20,9 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 //@Config
+@Disabled
 @TeleOp
-@Configurable
+//@Configurable
 
 public class Revolver extends OpMode {
 

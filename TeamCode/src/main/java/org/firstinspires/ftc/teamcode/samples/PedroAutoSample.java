@@ -95,7 +95,7 @@ public class PedroAutoSample extends CommandOpMode {
         super.reset();
 
         // Initialize follower
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.create(hardwareMap);
         follower.setPose(startPose);
         buildPaths();
 

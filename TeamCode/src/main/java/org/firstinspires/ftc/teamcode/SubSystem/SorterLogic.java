@@ -1,130 +1,118 @@
 package org.firstinspires.ftc.teamcode.SubSystem;
 
-
-
-
-
 import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.hardware.ColorSensor;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DistanceSensor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.TouchSensor;
-import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
-import java.sql.Time;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 @Configurable
 public class SorterLogic {
 
-    public static int TICKS_PER_SLOT = 70;
-    public static int MAX_SLOTS = 4;
-    public static int MAX_POSITION = 210;
+    public static int TICKS_PER_SLOT = 73;
+    public static int MAX_SLOTS = 3;
+    public static int MAX_POSITION = 219;
 
-    public static double time = 0.01;
-    public static double MOTOR_POWER_LIMIT = 1.0;
-
-    // NEW: Multiplier to make the manual movement slow and controlled
+    public static double MOTOR_POWER_LIMIT = 0.5;
     public static double MANUAL_SPEED_MULTIPLIER = 0.3;
+    public static double DETECTION_THRESHOLD_CM = 2.5;
+    final int MIN_THRESHOLD = 20;
 
     private final DcMotorEx revolver;
-    private final TouchSensor touchSensor;
+    private final DistanceSensor distanceSensor;
+    private final ColorSensor sensorColor;
 
     private int targetPosition = 0;
     private int ballCount = 0;
-    private boolean lastTouchState = false;
+    private boolean lastDetectionState = false;
     private boolean autoLoadingEnabled = true;
-
-    private ElapsedTime holdon = new ElapsedTime();
-    boolean timingPress = false;
-    boolean delayedPress = false;
-
-    // NEW: Variable to store manual input
     private double manualPower = 0.0;
+
+    // Enum for colors
+    public enum DetectedColor {
+        RED,
+        YELLOW,
+        BLUE,
+        UNKNOWN
+    }
+
+    private DetectedColor currentDetectedColor = DetectedColor.UNKNOWN;
 
     public SorterLogic(HardwareMap hardwareMap) {
         revolver = hardwareMap.get(DcMotorEx.class, "revolver");
-        touchSensor = hardwareMap.get(TouchSensor.class, "touch");
+        distanceSensor = hardwareMap.get(DistanceSensor.class, "DS");
+        sensorColor = hardwareMap.get(ColorSensor.class, "DS");
 
         revolver.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         revolver.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         revolver.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    /**
-     * Call this every loop in your Teleop OpMode.
-     */
     public void update() {
         handleAutoLoad();
         handleRevolverPID();
     }
-
     public void setTargetPosition(int ticks) {
         this.targetPosition = ticks;
     }
 
 
-    public void setManualPower(double power) {
-        this.manualPower = power;
-    }
-
     private void handleAutoLoad() {
+        double cm = distanceSensor.getDistance(DistanceUnit.CM);
+        boolean isDetected = cm < DETECTION_THRESHOLD_CM;
 
-        if (touchSensor.isPressed()) {
-            if (!timingPress) {
-                holdon.reset();
-                timingPress = true;
-            } else if (holdon.seconds() >= time) {
-                delayedPress = true;
-            }
-        } else {
-            timingPress = false;
-            delayedPress = false;
-        }
+        // When a new object passes the threshold, detect its color and index a slot
+        if (autoLoadingEnabled && isDetected && !lastDetectionState && Math.abs(manualPower) < 0.05) {
+            detectColor(); // Read and classify color upon detection
 
-
-        // Prevent auto-load from triggering if we are manually moving the revolver
-        if (autoLoadingEnabled && delayedPress && !lastTouchState && Math.abs(manualPower) < 0.05) {
             if (ballCount < MAX_SLOTS) {
                 ballCount++;
                 goToSlot(ballCount);
             }
         }
 
-        lastTouchState = delayedPress;
+        lastDetectionState = isDetected;
+    }
+
+    public void detectColor() {
+        int red = sensorColor.red();
+        int blue = sensorColor.blue();
+        int green = sensorColor.green();
+
+        // Safe check using else-if to prevent overlapping triggers
+        if (red > MIN_THRESHOLD && green > MIN_THRESHOLD && red > (blue * 1.6) && green > (blue * 1.4)) {
+            currentDetectedColor = DetectedColor.YELLOW;
+        }  else if (red > MIN_THRESHOLD && red > (blue * 1.4) && red > (green * 1.4)) {
+            currentDetectedColor = DetectedColor.RED;
+        } else if (blue > MIN_THRESHOLD && blue > (red * 1.5) && blue > (green * 1.5)) {
+            currentDetectedColor = DetectedColor.BLUE;
+        }
+         else {
+            currentDetectedColor = DetectedColor.UNKNOWN;
+        }
     }
 
     private void handleRevolverPID() {
-        // NEW: Check if manual power is being applied (with a small deadzone)
         if (Math.abs(manualPower) > 0.05) {
-            // Apply raw manual power, scaled down for slow movement
             revolver.setPower(manualPower * MANUAL_SPEED_MULTIPLIER);
-
-            // Constantly update the target position to the current position.
-            // When you let go, the PID will lock it right where it stopped.
             targetPosition = revolver.getCurrentPosition();
-
-            // Sync the ball count to the closest slot so auto-loading doesn't get confused
             ballCount = Math.round((float)targetPosition / TICKS_PER_SLOT);
         } else {
-            // Normal PID control
             double power = SorterPID.returnRevPID(targetPosition, revolver.getCurrentPosition());
             power = Range.clip(power, -MOTOR_POWER_LIMIT, MOTOR_POWER_LIMIT);
             revolver.setPower(power);
         }
     }
 
-    /**
-     * Set target based on slot index (0, 1, 2, or 3)
-     */
     public void goToSlot(int slot) {
         targetPosition = Range.clip(slot * TICKS_PER_SLOT, 0, MAX_POSITION);
         ballCount = slot;
     }
 
-    /**
-     * Resets encoder and target back to zero
-     */
     public void resetRevolver() {
         revolver.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         revolver.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -132,27 +120,24 @@ public class SorterLogic {
         ballCount = 0;
     }
 
-    public void overide() {
-        revolver.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        revolver.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-    }
-
     public void setAutoLoading(boolean enabled) {
         this.autoLoadingEnabled = enabled;
     }
 
-    public void setRawTarget(int ticks) {
-        this.targetPosition = ticks;
-        // We update ballCount to the closest slot so auto-loading doesn't get confused
-        this.ballCount = Math.round((float)ticks / TICKS_PER_SLOT);
+    public void setManualPower(double power) {
+        this.manualPower = power;
     }
 
     // --- Getters for Telemetry ---
-    public int getBallCount() { return ballCount; }
-    public void setBallCount(int count){
-        ballCount = count;
-    }
-    public int getEncoder() { return revolver.getCurrentPosition(); }
+
     public int getTarget() { return targetPosition; }
-    public boolean isTouchPressed() { return touchSensor.isPressed(); }
+    public int getBallCount() { return ballCount; }
+    public int getEncoder() { return revolver.getCurrentPosition(); }
+    public double getDistanceCm() { return distanceSensor.getDistance(DistanceUnit.CM); }
+    public DetectedColor getCurrentDetectedColor() { return currentDetectedColor; }
+    public int getRed() { return sensorColor.red(); }
+    public void setBallCount(int count){ ballCount = count; }
+    public int getBlue() { return sensorColor.blue(); }
+    public int getGreen() { return sensorColor.green(); }
+    public boolean isObjectDetected() { return distanceSensor.getDistance(DistanceUnit.CM) < DETECTION_THRESHOLD_CM; }
 }

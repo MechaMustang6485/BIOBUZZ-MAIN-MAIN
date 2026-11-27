@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.Testing;
 
 
 
+import com.bylazar.configurables.annotations.Configurable;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -10,8 +12,12 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 
+
+@Disabled
 @TeleOp
+//@Configurable
 public class Shooter extends OpMode {
 
     public Servo Flicker;
@@ -19,21 +25,23 @@ public class Shooter extends OpMode {
     public DcMotorEx Motortop;
     public DcMotorEx MotorBottom;
 
+    public SorterLogic revolver;
+
 //    private Servo arm;
 //    private double armup = 0.15;
 //    private double armdown = 0;
 
-    public double highVelocity =6000;
-    public double lowVelocity = 900;
+    public static double highVelocity =10000;
+    public static double lowVelocity = 900;
 
 
     double curTargetVelocity = highVelocity;
 
 
     
-    double F = 0;
+  static   double F = 0;
 
-    double P = 0;
+    static double P = 0;
 
     double[] stepSizes = {10.0, 1.0, 0.1, 0.001, 0.0001};
 
@@ -53,7 +61,9 @@ public class Shooter extends OpMode {
     public void init() {
         Motortop = hardwareMap.get(DcMotorEx.class,"shooterT");
         Motortop.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        Motortop.setDirection(DcMotorSimple.Direction.REVERSE);
+        Motortop.setDirection(DcMotorSimple.Direction.FORWARD);
+
+        revolver = new SorterLogic(hardwareMap);
 
         MotorBottom = hardwareMap.get(DcMotorEx.class,"shooterB");
         MotorBottom.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -111,21 +121,9 @@ public class Shooter extends OpMode {
             P += stepSizes[stepIndex];
         }
 
-        if (gamepad2.dpad_up) {
-            Flicker.setPosition(0.45);
-        }
-
-        if (gamepad2.b) {
-            Flicker.setPosition(0.5);
-        }
-
-        if (gamepad2.x) {
-            Flicker.setPosition(0.3);
-        }
-
-        if (gamepad2.y) {
-            Flicker.setPosition(0.43);
-        }
+        if (gamepad2.dpad_up || gamepad1.right_stick_button) {
+            Flicker.setPosition(0.425);
+        } else { Flicker.setPosition(0); }
 
         if (gamepad2.dpad_down) {
             Flicker.setPosition(0);
@@ -135,8 +133,16 @@ public class Shooter extends OpMode {
             P = 0;
         }
 
-        if (gamepad1.leftBumperWasPressed() || gamepad2.leftBumperWasPressed()) {
-            terminateOpModeNow();
+        if (gamepad1.aWasPressed()) {
+            if (revolver.getTarget() == 0) {
+                revolver.setTargetPosition(73);
+            } else if (revolver.getTarget() == 73) {
+                revolver.setTargetPosition(146);
+            } else if (revolver.getTarget() == 146) {
+                revolver.setTargetPosition(219);
+            } else {
+                revolver.setTargetPosition(73);
+            }
         }
 
 

@@ -4,6 +4,7 @@ package org.firstinspires.ftc.teamcode.Tuner;
 
 
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
@@ -11,8 +12,8 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
-
-
+//
+//@Disabled
 @TeleOp
 
 public class Shooter2 extends OpMode {
@@ -23,7 +24,7 @@ public class Shooter2 extends OpMode {
     public DcMotorEx MotorBottom;
 
 
-    public double highVelocity =6000;
+    public double highVelocity =10000;
     public double lowVelocity = 900;
 
 
@@ -39,21 +40,12 @@ public class Shooter2 extends OpMode {
 
     int stepIndex = 1;
 
-//    public void initHardware() {
-//        initarm();
-//        TeleOpControls();
-//    }
-
-//    private void initarm() {
-//        arm = hardwareMap.get(Servo.class, "arm");
-//        arm.setDirection(Servo.Direction.FORWARD);
-//    }
 
     @Override
     public void init() {
         Motortop = hardwareMap.get(DcMotorEx.class,"shooterT");
         Motortop.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        Motortop.setDirection(DcMotorSimple.Direction.REVERSE);
+        Motortop.setDirection(DcMotorSimple.Direction.FORWARD);
 
         MotorBottom = hardwareMap.get(DcMotorEx.class,"shooterB");
         MotorBottom.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -72,15 +64,6 @@ public class Shooter2 extends OpMode {
         Flicker.setPosition(0);
     }
 
-//    private void TeleOpControls() {
-//        if (gamepad1.xWasPressed()) {
-//            arm.setPosition(armup);
-//        }
-//
-//        if (gamepad1.aWasPressed()) {
-//            arm.setPosition(armdown);
-//        }
-//    }
 
     @Override
     public void loop() {
@@ -112,19 +95,7 @@ public class Shooter2 extends OpMode {
         }
 
         if (gamepad2.dpad_up) {
-            Flicker.setPosition(0.45);
-        }
-
-        if (gamepad2.b) {
-            Flicker.setPosition(0.5);
-        }
-
-        if (gamepad2.x) {
-            Flicker.setPosition(0.3);
-        }
-
-        if (gamepad2.y) {
-            Flicker.setPosition(0.43);
+            Flicker.setPosition(0.505);
         }
 
         if (gamepad2.dpad_down) {

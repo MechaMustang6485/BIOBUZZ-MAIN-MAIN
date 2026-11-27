@@ -37,7 +37,7 @@ public class PedroCommands extends CommandOpMode {
     public void initialize() {
         super.reset();
 
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.create(hardwareMap);
 
         path = line(
                 new Pose(0, 0, Math.toRadians(0)),

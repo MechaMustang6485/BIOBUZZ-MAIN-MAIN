@@ -16,7 +16,7 @@ public class PedroTeleOpSample extends CommandOpMode {
 
     @Override
     public void initialize() {
-        follower = Constants.createFollower(hardwareMap);
+        follower = Constants.create(hardwareMap);
         super.reset();
     }
 

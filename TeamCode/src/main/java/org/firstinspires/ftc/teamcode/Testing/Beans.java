@@ -104,6 +104,11 @@ public class Beans extends OpMode {
         if (gamepad1.dpadUpWasPressed()) {
             P += stepSizes[stepIndex];
         }
+
+        if (gamepad1.xWasPressed()) {
+            Beans.setPower(1);
+            Beans2.setPower(1);
+        }
 //        if (gamepad1.xWasPressed()) {
 //            armMovingAuto = true;
 //            armTimer.reset();

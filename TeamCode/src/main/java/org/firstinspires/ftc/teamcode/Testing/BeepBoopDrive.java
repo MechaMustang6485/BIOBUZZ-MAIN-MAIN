@@ -7,6 +7,7 @@ import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -35,6 +36,7 @@ import java.util.List;
  */
 
 
+//@Disabled
 @Configurable
 @TeleOp
 public class BeepBoopDrive extends OpMode {
@@ -203,40 +205,6 @@ public class BeepBoopDrive extends OpMode {
         OpenCv();
 
 
-        if (gamepad1.yWasPressed()) {
-            RevovlerMoving = true;
-            RevolverTimer.reset();
-        }
-
-        if (RevovlerMoving) {
-            double elapsed = RevolverTimer.seconds();
-            if (elapsed < 2.75) {
-                Revolver.setTargetPosition(219);
-                if (elapsed > 1.25 && elapsed < 1.5) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 5) {
-                Revolver.setTargetPosition(148);
-                if (elapsed > 4 && elapsed < 4.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 7) {
-                Revolver.setTargetPosition(70);
-                if (elapsed > 6 && elapsed < 6.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 9) {
-                Revolver.setTargetPosition(0);
-                if (elapsed > 8 && elapsed < 8.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            }
-            else {
-                RevovlerMoving = false;
-                fliker.setPosition(0);
-                Revolver.goToSlot(0);
-                intake.setPower(-1);
-                Motortop.setVelocity(900);
-                MotorBottom.setVelocity(900);
-            }
-        }
-
         if (gamepad1.xWasPressed()) {
             flower.setPosition(0.25);
         }
@@ -277,6 +245,40 @@ public class BeepBoopDrive extends OpMode {
         }
 
 
+        if (gamepad1.yWasPressed()) {
+            RevovlerMoving = true;
+            RevolverTimer.reset();
+        }
+
+        if (RevovlerMoving) {
+            double elapsed = RevolverTimer.seconds();
+            if (elapsed < 2.75) {
+                Revolver.setTargetPosition(219);
+                if (elapsed > 1.25 && elapsed < 1.5) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 5) {
+                Revolver.setTargetPosition(148);
+                if (elapsed > 4 && elapsed < 4.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 7) {
+                Revolver.setTargetPosition(70);
+                if (elapsed > 6 && elapsed < 6.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 9) {
+                Revolver.setTargetPosition(0);
+                if (elapsed > 8 && elapsed < 8.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            }
+            else {
+                RevovlerMoving = false;
+                fliker.setPosition(0);
+                Revolver.goToSlot(0);
+                intake.setPower(-1);
+                Motortop.setVelocity(900);
+                MotorBottom.setVelocity(900);
+            }
+        }
+
 
         if (gamepad1.leftBumperWasPressed()) {
             intake.setPower(1);
@@ -301,17 +303,6 @@ public class BeepBoopDrive extends OpMode {
         //---------------------------------------------------------------------//
 
 
-        if (gamepad2.right_bumper) {
-            Motortop.setVelocity(curTargetVelocity);
-            MotorBottom.setVelocity(curTargetVelocity);
-            intake.setPower(0);
-        }
-
-        if (gamepad2.left_bumper) {
-            Motortop.setVelocity(0);
-            MotorBottom.setVelocity(0);
-            intake.setPower(-1);
-        }
 
         if (gamepad2.b) {
             Motortop.setVelocity(0);
@@ -326,27 +317,27 @@ public class BeepBoopDrive extends OpMode {
             intake.setPower(1);
         }
 
-       if (gamepad2.dpad_left){
-           Revolver.setManualPower(1);
+       if (gamepad2.left_bumper){
+           Revolver.setManualPower(0.5);
        }
 
-        if (gamepad2.dpad_right){
-            Revolver.setManualPower(-1);
+        if (gamepad2.right_bumper){
+            Revolver.setManualPower(-0.5);
         }
 
-        if(gamepad2.dpadRightWasReleased()){
+        if(gamepad2.rightBumperWasReleased()){
             Revolver.setManualPower(0);
         }
 
-        if(gamepad2.dpadLeftWasPressed()){
+        if(gamepad2.leftBumperWasReleased()){
             Revolver.setManualPower(0);
         }
 
-        if (gamepad2.dpad_up){
+        if (gamepad2.dpad_left){
             turret.setPower(1);
         }
 
-        if (gamepad2.dpad_down){
+        if (gamepad2.dpad_right){
             turret.setPower(-1);
         }
 
@@ -359,7 +350,9 @@ public class BeepBoopDrive extends OpMode {
         }
 
         if (gamepad2.x){
-          Revolver.setAutoLoading(true);
+            Revolver.setAutoLoading(true);
+            Revolver.setBallCount(0);
+            Revolver.resetRevolver();
         }
 
 
@@ -505,4 +498,6 @@ public class BeepBoopDrive extends OpMode {
 
 
  */
+
+
 }

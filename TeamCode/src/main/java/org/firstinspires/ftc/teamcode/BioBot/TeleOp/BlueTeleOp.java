@@ -108,7 +108,10 @@ public class BlueTeleOp extends OpMode {
             .setRoi(ImageRegion.asUnityCenterCoordinates(-0.4, 0.4, 0.4, -0.4))
             .setBoxFitColor(0)
             .setDrawContours(true)
+            .setDilateSize(15)
+            .setErodeSize(15)
             .setBlurSize(5)
+            .setMorphOperationType(ColorBlobLocatorProcessor.MorphOperationType.CLOSING)
             .build();
 
     @Override
@@ -207,39 +210,7 @@ public class BlueTeleOp extends OpMode {
         OpenCv();
 
 
-        if (gamepad1.yWasPressed()) {
-            RevovlerMoving = true;
-            RevolverTimer.reset();
-        }
-
-        if (RevovlerMoving) {
-            double elapsed = RevolverTimer.seconds();
-            if (elapsed < 2.75) {
-                Revolver.setTargetPosition(219);
-                if (elapsed > 1.25 && elapsed < 1.5) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 5) {
-                Revolver.setTargetPosition(148);
-                if (elapsed > 4 && elapsed < 4.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 7) {
-                Revolver.setTargetPosition(70);
-                if (elapsed > 6 && elapsed < 6.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            } else if (elapsed < 9) {
-                Revolver.setTargetPosition(0);
-                if (elapsed > 8 && elapsed < 8.25) fliker.setPosition(0.5);
-                else fliker.setPosition(0);
-            }
-            else {
-                RevovlerMoving = false;
-                fliker.setPosition(0);
-                Revolver.goToSlot(0);
-                intake.setPower(-1);
-                Motortop.setVelocity(900);
-                MotorBottom.setVelocity(900);
-            }
-        }
+//
 
         if (gamepad1.xWasPressed()) {
             flower.setPosition(0.25);
@@ -280,6 +251,39 @@ public class BlueTeleOp extends OpMode {
             Revolver.goToSlot(0);
         }
 
+        if (gamepad1.yWasPressed()) {
+            RevovlerMoving = true;
+            RevolverTimer.reset();
+        }
+
+        if (RevovlerMoving) {
+            double elapsed = RevolverTimer.seconds();
+            if (elapsed < 2.75) {
+                Revolver.setTargetPosition(219);
+                if (elapsed > 1.25 && elapsed < 1.5) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 5) {
+                Revolver.setTargetPosition(148);
+                if (elapsed > 4 && elapsed < 4.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 7) {
+                Revolver.setTargetPosition(70);
+                if (elapsed > 6 && elapsed < 6.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            } else if (elapsed < 9) {
+                Revolver.setTargetPosition(0);
+                if (elapsed > 8 && elapsed < 8.25) fliker.setPosition(0.5);
+                else fliker.setPosition(0);
+            }
+            else {
+                RevovlerMoving = false;
+                fliker.setPosition(0);
+                Revolver.goToSlot(0);
+                intake.setPower(-1);
+                Motortop.setVelocity(900);
+                MotorBottom.setVelocity(900);
+            }
+        }
 
 
         if (gamepad1.leftBumperWasPressed()) {
@@ -305,17 +309,7 @@ public class BlueTeleOp extends OpMode {
         //---------------------------------------------------------------------//
 
 
-        if (gamepad2.right_bumper) {
-            Motortop.setVelocity(curTargetVelocity);
-            MotorBottom.setVelocity(curTargetVelocity);
-            intake.setPower(0);
-        }
 
-        if (gamepad2.left_bumper) {
-            Motortop.setVelocity(0);
-            MotorBottom.setVelocity(0);
-            intake.setPower(-1);
-        }
 
         if (gamepad2.b) {
             Motortop.setVelocity(0);
@@ -330,40 +324,56 @@ public class BlueTeleOp extends OpMode {
             intake.setPower(1);
         }
 
+
+        if (gamepad2.left_bumper){
+            Revolver.setManualPower(0.5);
+        }
+
+        if (gamepad2.right_bumper){
+            Revolver.setManualPower(-0.5);
+        }
+
+        if(gamepad2.rightBumperWasReleased()){
+            Revolver.setManualPower(0);
+        }
+
+        if(gamepad2.leftBumperWasReleased()){
+            Revolver.setManualPower(0);
+        }
+
         if (gamepad2.dpad_left){
-            Revolver.setManualPower(1);
+            turret.setPower(1);
+            turret.TurretMode(true);
         }
 
         if (gamepad2.dpad_right){
-            Revolver.setManualPower(-1);
+            turret.setPower(-1);
+            turret.TurretMode(true);
         }
 
         if(gamepad2.dpadRightWasReleased()){
-            Revolver.setManualPower(0);
+            turret.setPower(0);
+            turret.TurretMode(false);
         }
 
-        if(gamepad2.dpadLeftWasPressed()){
-            Revolver.setManualPower(0);
+        if(gamepad2.dpadLeftWasReleased()){
+            turret.setPower(0);
+            turret.TurretMode(false);
         }
-
-        if (gamepad2.dpad_up){
-            turret.setPower(1);
-        }
-
-        if (gamepad2.dpad_down){
-            turret.setPower(-1);
-        }
-
         if(gamepad2.dpadUpWasReleased()){
             turret.setPower(0);
+            turret.TurretMode(false);
         }
 
         if(gamepad2.dpadDownWasReleased()){
             turret.setPower(0);
+            turret.TurretMode(false);
         }
 
         if (gamepad2.x){
             Revolver.setAutoLoading(true);
+            Revolver.setBallCount(0);
+            Revolver.resetRevolver();
         }
 
 
@@ -378,10 +388,8 @@ public class BlueTeleOp extends OpMode {
         double curVelocity = Motortop.getVelocity();
         double error = curTargetVelocity - curVelocity;
 
-        telemetry.addData("Current Velocity", "%.2f", curVelocity);
-        telemetry.addData("Error", "%.2f", error);
-        telemetry.addData("Distance", Revolver.getDistanceCm());
-        telemetry.addData("Object", Revolver.isObjectDetected());
+
+        telemetry.addData("Pos", turret.getPos());
 
         telemetry.update();
 
@@ -509,4 +517,5 @@ public class BlueTeleOp extends OpMode {
 
 
  */
+
 }

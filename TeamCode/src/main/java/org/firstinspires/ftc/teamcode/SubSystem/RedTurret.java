@@ -48,7 +48,7 @@ public class RedTurret {
         pidTimer.reset();
 
         Encoder = hardwareMap.get(DcMotorEx.class, "Fl");
-        Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         Encoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Encoder.setDirection(DcMotor.Direction.REVERSE);
 
@@ -120,5 +120,9 @@ public class RedTurret {
             output = Math.signum(output) * MinPower;
         }
         return Math.max(-MaxPower, Math.min(MaxPower, output));
+    }
+    public int getPos() {
+        return  Encoder.getCurrentPosition();
+
     }
 }

@@ -207,6 +207,16 @@ public class RedTeleOp extends OpMode {
         OpenCv();
 
 
+//
+
+        if (gamepad1.xWasPressed()) {
+            flower.setPosition(0.25);
+        }
+
+        if (gamepad1.bWasPressed()) {
+            flower.setPosition(0);
+        }
+//
         if (gamepad1.yWasPressed()) {
             RevovlerMoving = true;
             RevolverTimer.reset();
@@ -240,16 +250,6 @@ public class RedTeleOp extends OpMode {
                 MotorBottom.setVelocity(900);
             }
         }
-
-        if (gamepad1.xWasPressed()) {
-            flower.setPosition(0.25);
-        }
-
-        if (gamepad1.bWasPressed()) {
-            flower.setPosition(0);
-        }
-//
-
 
         if (gamepad1.dpad_up) {
             armMovingAuto = true;
@@ -305,17 +305,8 @@ public class RedTeleOp extends OpMode {
         //---------------------------------------------------------------------//
 
 
-        if (gamepad2.right_bumper) {
-            Motortop.setVelocity(curTargetVelocity);
-            MotorBottom.setVelocity(curTargetVelocity);
-            intake.setPower(0);
-        }
 
-        if (gamepad2.left_bumper) {
-            Motortop.setVelocity(0);
-            MotorBottom.setVelocity(0);
-            intake.setPower(-1);
-        }
+
 
         if (gamepad2.b) {
             Motortop.setVelocity(0);
@@ -330,38 +321,38 @@ public class RedTeleOp extends OpMode {
             intake.setPower(1);
         }
 
+        if (gamepad2.left_bumper){
+            Revolver.setManualPower(0.5);
+        }
+
+        if (gamepad2.right_bumper){
+            Revolver.setManualPower(-0.5);
+        }
+
+        if(gamepad2.rightBumperWasReleased()){
+            Revolver.setManualPower(0);
+        }
+
+        if(gamepad2.leftBumperWasReleased()){
+            Revolver.setManualPower(0);
+        }
+
         if (gamepad2.dpad_left){
-            Revolver.setManualPower(1);
-        }
-
-        if (gamepad2.dpad_right){
-            Revolver.setManualPower(-1);
-        }
-
-        if(gamepad2.dpadRightWasReleased()){
-            Revolver.setManualPower(0);
-        }
-
-        if(gamepad2.dpadLeftWasPressed()){
-            Revolver.setManualPower(0);
-        }
-
-        if (gamepad2.dpad_up){
             turret.setPower(1);
             turret.TurretMode(true);
         }
 
-        if (gamepad2.dpad_down){
+        if (gamepad2.dpad_right){
             turret.setPower(-1);
             turret.TurretMode(true);
         }
 
-        if(gamepad2.dpadUpWasReleased()){
+        if(gamepad2.dpadRightWasReleased()){
             turret.setPower(0);
             turret.TurretMode(false);
         }
 
-        if(gamepad2.dpadDownWasReleased()){
+        if(gamepad2.dpadLeftWasReleased()){
             turret.setPower(0);
             turret.TurretMode(false);
         }
@@ -369,6 +360,7 @@ public class RedTeleOp extends OpMode {
         if (gamepad2.x){
             Revolver.setAutoLoading(true);
             Revolver.setBallCount(0);
+            Revolver.resetRevolver();
         }
 
 
@@ -383,10 +375,7 @@ public class RedTeleOp extends OpMode {
         double curVelocity = Motortop.getVelocity();
         double error = curTargetVelocity - curVelocity;
 
-        telemetry.addData("Current Velocity", "%.2f", curVelocity);
-        telemetry.addData("Error", "%.2f", error);
-        telemetry.addData("Distance", Revolver.getDistanceCm());
-        telemetry.addData("Object", Revolver.isObjectDetected());
+        telemetry.addData("Pos", turret.getPos());
 
         telemetry.update();
 
@@ -514,4 +503,6 @@ public class RedTeleOp extends OpMode {
 
 
  */
+
+
 }

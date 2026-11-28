@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.SubSystem;
 
 
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.bylazar.configurables.annotations.Configurable;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
@@ -49,7 +51,7 @@ public class BlueTurret {
         pidTimer.reset();
 
         Encoder = hardwareMap.get(DcMotorEx.class, "Fl");
-        Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        //Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         Encoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Encoder.setDirection(DcMotor.Direction.REVERSE);
 
@@ -121,5 +123,9 @@ public class BlueTurret {
             output = Math.signum(output) * MinPower;
         }
         return Math.max(-MaxPower, Math.min(MaxPower, output));
+    }
+    public int getPos() {
+        return  Encoder.getCurrentPosition();
+
     }
 }

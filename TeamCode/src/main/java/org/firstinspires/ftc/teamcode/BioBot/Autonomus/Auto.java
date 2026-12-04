@@ -38,6 +38,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 //@Configurable
 @Autonomous
+@Disabled
 public class Auto extends OpMode {
     private Follower follower;
     SorterLogic Revolver;

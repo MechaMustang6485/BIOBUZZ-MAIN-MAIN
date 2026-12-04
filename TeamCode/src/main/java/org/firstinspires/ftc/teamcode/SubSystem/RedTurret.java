@@ -10,6 +10,7 @@ import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -19,15 +20,16 @@ import java.util.List;
 public class RedTurret {
     private final CRServo turretServo;
     private final Limelight3A limelight;
-    private final DcMotorEx Encoder;
+    private DcMotorEx Encoder;
 
 
     public static double Lp = 0.03;
 
     public static double Ld = 0.001;
 
-    public static int MinPo = -3000000;
-    public static int Maxpo = 3000000;
+    public static int MinPo = -12191;
+    public static int Maxpo = 3339;
+
     public static boolean Limits = true;
     public static double MaxPower = 0.5;
     public static double MinPower = 0.05;
@@ -39,7 +41,7 @@ public class RedTurret {
 
     public RedTurret(HardwareMap hardwareMap) {
         turretServo = hardwareMap.get(CRServo.class, "Turret");
-        turretServo.setDirection(CRServo.Direction.REVERSE);
+        turretServo.setDirection(CRServo.Direction.FORWARD);
 
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         limelight.setPollRateHz(100);
@@ -48,7 +50,7 @@ public class RedTurret {
         pidTimer.reset();
 
         Encoder = hardwareMap.get(DcMotorEx.class, "Fl");
-        //Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        Encoder.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         Encoder.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         Encoder.setDirection(DcMotor.Direction.REVERSE);
 
@@ -62,7 +64,7 @@ public class RedTurret {
 
             if (llResult != null) {
                 double TX = llResult.getTx();
-                double power = -calculatePID(TX);
+                double power = calculatePID(TX);
 
                 // Safety Limits
                 int currentPos = Encoder.getCurrentPosition();//the encoder make thing more accuret

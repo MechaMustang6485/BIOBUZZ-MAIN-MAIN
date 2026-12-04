@@ -6,6 +6,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
@@ -24,6 +25,7 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
  * For a full autonomous, look at PedroAutoSample.
  */
 @Autonomous
+@Disabled
 public class PedroCommands extends CommandOpMode {
     Follower follower;
 

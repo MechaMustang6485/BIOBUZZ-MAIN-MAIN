@@ -28,8 +28,8 @@ public class BlueTurret {
 
     public static double Ld = 0.001;
 
-    public static int MinPo = -3000000;
-    public static int Maxpo = 3000000;
+    public static int MinPo = -12191;
+    public static int Maxpo = 3339;
     public static boolean Limits = true;
     public static double MaxPower = 0.5;
     public static double MinPower = 0.05;

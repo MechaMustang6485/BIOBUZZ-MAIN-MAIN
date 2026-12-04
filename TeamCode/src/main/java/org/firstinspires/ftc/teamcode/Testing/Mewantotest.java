@@ -7,6 +7,7 @@ import com.pedropathing.follower.ManualDrive;
 import com.pedropathing.math.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -26,6 +27,7 @@ import org.firstinspires.ftc.vision.opencv.ImageRegion;
 
 //@Configurable
 @TeleOp
+@Disabled
 public class Mewantotest extends OpMode {
 
 

@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.Testing;
 
+import com.bylazar.configurables.annotations.Configurable;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -14,11 +15,14 @@ import com.qualcomm.robotcore.hardware.Servo;
  */
 
 
-@Disabled
+
 @TeleOp
+@Configurable
 public class Servotest extends OpMode {
 
     public Servo servo1;
+
+    static double pos = 1;
 
 //    public Servo servo2;
 
@@ -26,8 +30,8 @@ public class Servotest extends OpMode {
 
     @Override
     public void init() {
-        servo1 = hardwareMap.get(Servo.class, "flower");
-        servo1.setDirection(Servo.Direction.REVERSE);
+        servo1 = hardwareMap.get(Servo.class, "stopper");
+        servo1.setDirection(Servo.Direction.FORWARD);
         servo1.setPosition(0);
 
 //        servo2 = hardwareMap.get(Servo.class, "flick");
@@ -57,15 +61,15 @@ public class Servotest extends OpMode {
         }
 
         if (gamepad1.dpad_up) {
-            servo1.setPosition(0.275);
+            servo1.setPosition(pos);
 
         }
         if (gamepad1.dpad_right) {
-            servo1.setPosition(0.2);
+            servo1.setPosition(0.5);
 
         }
         if (gamepad1.dpad_left) {
-            servo1.setPosition(0.15);
+            servo1.setPosition(0.09);
 
         }
 
@@ -74,9 +78,9 @@ public class Servotest extends OpMode {
 
         }
 
-//        if (gamepad1.bWasPressed()) {
-//            servo1.setPosition(1);
-//        }
+      if (gamepad1.bWasPressed()) {
+            servo1.setPosition(1);
+      }
 
 //        if (gamepad2.a) {
 //            servo2.setPosition(0.44);

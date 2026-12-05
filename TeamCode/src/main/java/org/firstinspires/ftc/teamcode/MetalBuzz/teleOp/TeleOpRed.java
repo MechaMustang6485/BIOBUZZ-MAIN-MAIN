@@ -163,7 +163,7 @@ public class TeleOpRed extends OpMode {
         turret.updateTracking();
         updatePrismStates();
         updatePrismHardware();
-        double cm2 = SensorDistance2.getDistance(DistanceUnit.CM);
+        //double cm2 = SensorDistance2.getDistance(DistanceUnit.CM);
 
         if (gamepad1.xWasPressed()) {
             flower.setPosition(0.25);
@@ -177,6 +177,7 @@ public class TeleOpRed extends OpMode {
             transfer.setPower(1);
         }
 
+        /*
         if (gamepad1.yWasPressed()) {
             double elapsed = flickTimer.seconds();
             transfer.setPower(1);
@@ -188,6 +189,8 @@ public class TeleOpRed extends OpMode {
                 Flicker.setPosition(0);
             }
         }
+
+         */
 
         if (gamepad1.dpadLeftWasPressed()) {
             transfer.setPower(-1);
@@ -304,7 +307,7 @@ public class TeleOpRed extends OpMode {
 
         detected = isDetected;
 
-        telemetry.addData("Distance(cm)", cm2);
+        telemetry.addData("Distance(cm)", cm);
         telemetry.addData("Count", ballCount);
         telemetry.addData("Position", turret.getPos());
         telemetry.update();

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.BioBot.Autonomus;
+package org.firstinspires.ftc.teamcode.MetalBuzz.auto;
 
 
 
@@ -12,12 +12,10 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.util.TelemetryData;
@@ -25,14 +23,11 @@ import com.seattlesolvers.solverslib.util.TelemetryData;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 import org.firstinspires.ftc.teamcode.SubSystem.RedTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -82,8 +77,8 @@ public class RedAuto extends OpMode {
         return Paths.curve(point1, path1Control1, path1).constant(path1);
     }
 
-
-    public Command autoRoutine() {
+//------------------------------------------------------------------------------------//
+    public Command autoRoutine() {// this is what happens after init
         return sequential(
                 FlyWheel(curTargetVelocity),
                 follow(follower, path1()),
@@ -98,37 +93,37 @@ public class RedAuto extends OpMode {
         );
     }
 
-    private Command intakeBall(double power) {
+    private Command intakeBall(double power) {//this powers intake
         return instant(() -> {
             intake.setPower(power);
         });
     }
 
-    private Command FlyWheel(double Velocity) {
+    private Command FlyWheel(double Velocity) {//this powers shooter
         return instant(() -> {
             MotorBottom.setVelocity(Velocity);
             Motortop.setVelocity(Velocity);
         });
     }
 
-    private Command transfers(double power) {
+    private Command transfers(double power) {//this powers transfers
         return instant(() -> {
             transfer.setPower(power);
         });
     }
-    private Command arm(double positon) {
+    private Command arm(double positon) {//this set flicker position
         return instant(() -> {
             Flicker.setPosition(positon);
         });
     }
 
-    private Command stop(double positon) {
+    private Command stop(double positon) {//this set stopper position
         return instant(() -> {
             stopper.setPosition(positon);
         });
     }
 
-    private Command revolverShoot = sequential(
+    private Command revolverShoot = sequential(// this it the transfer and intake command to shoot it will wait the flick
             intakeBall(-1),
             transfers(1),
             waitMs(5000),
@@ -150,7 +145,7 @@ public class RedAuto extends OpMode {
             waitMs(flickTime),
             revolverShoot
     );
-
+//------------------------------------------------------------------------------------------------//
     public void UpdateShooter(){
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
         PIDFCoefficients pidfCoefficients1 = new PIDFCoefficients(P,0, 0, F);

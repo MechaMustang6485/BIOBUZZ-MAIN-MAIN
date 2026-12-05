@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.BioBot.Autonomus;
+package org.firstinspires.ftc.teamcode.MetalBuzz.auto;
 
 
 
@@ -12,12 +12,10 @@ import com.pedropathing.ivy.Scheduler;
 import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.seattlesolvers.solverslib.util.TelemetryData;
@@ -25,14 +23,11 @@ import com.seattlesolvers.solverslib.util.TelemetryData;
 import static com.pedropathing.api.Paths.curve;
 import static com.pedropathing.api.Paths.line;
 import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.commands.Commands.conditional;
 import static com.pedropathing.ivy.commands.Commands.instant;
 import static com.pedropathing.ivy.commands.Commands.waitMs;
-import static com.pedropathing.ivy.groups.Groups.parallel;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 
-import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 import org.firstinspires.ftc.teamcode.SubSystem.RedTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
@@ -45,18 +40,18 @@ public class BlueAuto extends OpMode {
     private Servo flower;
     private CRServo intake;
     private Servo Flicker;
+    private Servo stopper;
+
     private DcMotorEx Motortop;
     private DcMotorEx MotorBottom;
 
-    public static double highVelocity = 1120;
+    public static double highVelocity = 1080;
     static double curTargetVelocity = highVelocity;
 
-    public static double flickTime = 1500;
-    public static double revolTime = 1000;
+    public static double flickTime = 5000;
 
 
-
-    static double F = 18;
+    static double F = 18.5;
 
 
     static double P = 200;
@@ -65,63 +60,88 @@ public class BlueAuto extends OpMode {
     // Poses (headings in degrees)
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
+    private final Pose start = poseFactory.of(86.0729, 132.965, 90);
+    private final Pose path1 = poseFactory.of(86.2761, 110.1662, 90);
+    private final Pose point2 = poseFactory.of(132.813, 46.1546, 90);
+    private final Pose point2Control1 = poseFactory.of(127.3811, 108.5265, 0);
 
-
-    private final Pose start = poseFactory.of(84.2441, 133.1682, 90);
-    private final Pose path1 = poseFactory.of(125.2895, 45.347, 90);
-    private final Pose path1Control1 = poseFactory.of(130.6144, 87.4991, 0);
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).constant(path1);
+        return Paths.line(start, path1).constant(path1);
     }
 
+    public Path path2() {
+        return Paths.curve(path1, point2Control1, point2).constant(point2);
+    }
 
-    public Command autoRoutine() {
+    //-------------------------------------------------------------------------------------------//
+    public Command autoRoutine() {// this is what happens after init
         return sequential(
-                Shooter,
-                waitMs(5000),
-                FlyWheel(0),
-                follow(follower, path1())
+                FlyWheel(curTargetVelocity),
+                follow(follower, path1()),
+                stop(0.5),
+                waitMs(flickTime),
+                revolverShoot,
+                follow(follower, path2()),
+                end
+
 
 
         );
     }
 
-    private Command intakeBall(double power) {
+    private Command intakeBall(double power) {//this powers intake
         return instant(() -> {
             intake.setPower(power);
         });
     }
 
-    private Command FlyWheel(double Velocity) {
+    private Command FlyWheel(double Velocity) {//this powers shooter
         return instant(() -> {
             MotorBottom.setVelocity(Velocity);
             Motortop.setVelocity(Velocity);
         });
     }
 
-    private Command transfers(double power) {
+    private Command transfers(double power) {//this powers transfers
         return instant(() -> {
             transfer.setPower(power);
         });
     }
-    private Command arm(double positon) {
+    private Command arm(double positon) {//this set flicker position
         return instant(() -> {
             Flicker.setPosition(positon);
         });
     }
 
-    private Command revolverShoot = parallel(
-            intakeBall(-1),
-            transfers(1)
+    private Command stop(double positon) {//this set stopper position
+        return instant(() -> {
+            stopper.setPosition(positon);
+        });
+    }
 
+    private Command revolverShoot = sequential(// this it the transfer and intake command to shoot it will wait the flick
+            intakeBall(-1),
+            transfers(1),
+            waitMs(5000),
+            arm(0.55),
+            waitMs(2000)
+
+
+    );
+
+    private Command end = sequential(
+            intakeBall(0),
+            transfers(1),
+            waitMs(2000),
+            arm(0)
     );
 
     Command Shooter = sequential(
             FlyWheel(curTargetVelocity),
-            waitMs(3000),
+            waitMs(flickTime),
             revolverShoot
     );
-
+//-----------------------------------------------------------------------------------------//
     public void UpdateShooter(){
         PIDFCoefficients pidfCoefficients = new PIDFCoefficients(P, 0, 0, F);
         PIDFCoefficients pidfCoefficients1 = new PIDFCoefficients(P,0, 0, F);
@@ -138,6 +158,14 @@ public class BlueAuto extends OpMode {
         transfer.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         transfer.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         turret = new RedTurret(hardwareMap);
+
+        stopper = hardwareMap.get(Servo.class, "stopper");
+        stopper.setDirection(Servo.Direction.FORWARD);
+        stopper.setPosition(0);
+
+        Flicker = hardwareMap.get(Servo.class, "flicker");
+        Flicker.setDirection(Servo.Direction.FORWARD);
+        Flicker.setPosition(0);
 
         intake = hardwareMap.crservo.get("intake");
         intake.setPower(0);
@@ -176,13 +204,14 @@ public class BlueAuto extends OpMode {
     public void loop() {
         // The follower needs to be updated every loop
         follower.update();
-        Scheduler.execute();
         UpdateShooter();
+        Scheduler.execute();
         turret.updateTracking();
 
-        telemetryData.addData("X", follower.pose().x());
-        telemetryData.addData("Y", follower.pose().y());
-        telemetryData.addData("Heading", follower.pose().heading());
+        double curVelocity = Motortop.getVelocity();
+        double error = curTargetVelocity - curVelocity;
+        telemetryData.addData("Current Velocity", curVelocity);
+        telemetryData.addData("Error", error);
         telemetryData.update();
     }
 }

@@ -81,10 +81,8 @@ public class TeleOpBlue extends OpMode {
     static double P = 200;
 
     public static double lp = 0.5;
+
     public static double ld = 0;
-
-
-
     private ElapsedTime pidTimer = new ElapsedTime();
     private ElapsedTime matchTimer = new ElapsedTime();
     private ElapsedTime flickTimer = new ElapsedTime();
@@ -164,7 +162,7 @@ public class TeleOpBlue extends OpMode {
         turret.updateTracking();
         updatePrismStates();
         updatePrismHardware();
-        double cm2 = SensorDistance2.getDistance(DistanceUnit.CM);
+        //double cm2 = SensorDistance2.getDistance(DistanceUnit.CM);
 
         if (gamepad1.xWasPressed()) {
             flower.setPosition(0.35);
@@ -177,7 +175,7 @@ public class TeleOpBlue extends OpMode {
         if (gamepad1.aWasPressed()) {
             transfer.setPower(1);
         }
-
+/*
         if (gamepad1.yWasPressed()) {
             double elapsed = flickTimer.seconds();
             transfer.setPower(1);
@@ -189,6 +187,8 @@ public class TeleOpBlue extends OpMode {
                 Flicker.setPosition(0);
             }
         }
+
+ */
 
         if (gamepad1.dpadLeftWasPressed()) {
             transfer.setPower(-1);
@@ -213,7 +213,7 @@ public class TeleOpBlue extends OpMode {
             transfer.setPower(0);
         }
 
-        if (gamepad1.dpad_up) {
+        if (gamepad1.dpad_up) {//for the flicker
             FlickMovingAuto = true;
             flickTimer.reset();
         }
@@ -305,7 +305,7 @@ public class TeleOpBlue extends OpMode {
 
         detected = isDetected;
 
-        telemetry.addData("Distance(cm)", cm2);
+
         telemetry.addData("Count", ballCount);
         telemetry.addData("Position", turret.getPos());
         telemetry.update();

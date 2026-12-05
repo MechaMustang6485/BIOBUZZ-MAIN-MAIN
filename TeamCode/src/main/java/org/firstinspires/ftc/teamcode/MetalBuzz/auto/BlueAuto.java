@@ -68,7 +68,6 @@ public class BlueAuto extends OpMode {
     public Path path1() {
         return Paths.line(start, path1).constant(path1);
     }
-
     public Path path2() {
         return Paths.curve(path1, point2Control1, point2).constant(point2);
     }

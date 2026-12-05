@@ -12,7 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 
 @TeleOp
-@Configurable
+//@Configurable
 public class intakeStopper extends OpMode {
 
 

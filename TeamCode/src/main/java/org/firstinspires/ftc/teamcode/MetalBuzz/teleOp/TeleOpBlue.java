@@ -167,7 +167,7 @@ public class TeleOpBlue extends OpMode {
         double cm2 = SensorDistance2.getDistance(DistanceUnit.CM);
 
         if (gamepad1.xWasPressed()) {
-            flower.setPosition(0.25);
+            flower.setPosition(0.35);
         }
 
         if (gamepad1.bWasPressed()) {

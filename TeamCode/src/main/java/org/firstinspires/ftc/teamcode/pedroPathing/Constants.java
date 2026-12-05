@@ -51,15 +51,15 @@ public class Constants {
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(4.72);
-        c.yPodOffset.set(4.49);
+        c.xPodOffset.set(1.490597612275852);
+        c.yPodOffset.set(-0.8052452718179057);
         c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
         c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
-    /*
+
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.3603970250631311);
@@ -86,8 +86,8 @@ public class Constants {
             }
     );
 
-     */
 
+/*
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
                 Controller primaryTranslationalForward = Controller.proportional(0.40256112522257914);
@@ -113,6 +113,8 @@ public class Constants {
                 c.naturalStrafeDeceleration.set(63.47276125892182);
             }
     );
+
+ */
 
 
 }

@@ -16,7 +16,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import java.util.List;
 
-@Configurable
+//@Configurable
 public class RedTurret {
     private final CRServo turretServo;
     private final Limelight3A limelight;

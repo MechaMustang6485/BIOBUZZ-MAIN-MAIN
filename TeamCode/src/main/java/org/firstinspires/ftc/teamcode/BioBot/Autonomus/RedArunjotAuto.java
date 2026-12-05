@@ -37,7 +37,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Configurable
+//@Configurable
 @Autonomous
 @Disabled
 public class RedArunjotAuto extends OpMode {

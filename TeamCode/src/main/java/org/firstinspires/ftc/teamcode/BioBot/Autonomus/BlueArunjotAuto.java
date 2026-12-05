@@ -35,7 +35,7 @@ import static com.pedropathing.ivy.pedro.PedroCommands.follow;
 import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @Disabled
-@Configurable
+//@Configurable
 @Autonomous
 public class BlueArunjotAuto extends OpMode {
     private Follower follower;

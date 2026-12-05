@@ -37,7 +37,7 @@ import java.util.List;
 
 
 //@Disabled
-@Configurable
+//@Configurable
 @TeleOp
 @Disabled
 public class BeepBoopDrive extends OpMode {

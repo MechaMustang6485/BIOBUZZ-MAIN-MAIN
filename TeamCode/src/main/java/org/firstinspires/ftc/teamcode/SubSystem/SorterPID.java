@@ -8,7 +8,7 @@ package org.firstinspires.ftc.teamcode.SubSystem;
 import com.bylazar.configurables.annotations.Configurable;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 //@Config
-@Configurable
+//@Configurable
 public class SorterPID {
     private static PIDFController controller = new PIDFController(0, 0, 0, 0);
 

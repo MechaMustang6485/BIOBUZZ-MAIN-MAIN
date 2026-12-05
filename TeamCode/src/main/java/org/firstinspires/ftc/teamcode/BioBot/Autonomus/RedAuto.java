@@ -36,7 +36,7 @@ import org.firstinspires.ftc.teamcode.SubSystem.SorterLogic;
 import org.firstinspires.ftc.teamcode.SubSystem.RedTurret;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-//@Configurable
+@Configurable
 @Autonomous
 public class RedAuto extends OpMode {
     private Follower follower;
@@ -50,15 +50,15 @@ public class RedAuto extends OpMode {
     private DcMotorEx Motortop;
     private DcMotorEx MotorBottom;
 
-    public static double highVelocity = 1120;
+    public static double highVelocity = 1080;
     static double curTargetVelocity = highVelocity;
 
-    public static double flickTime = 1500;
-    public static double revolTime = 1000;
+    public static double flickTime = 5000;
 
 
 
-    static double F = 18;
+
+    static double F = 18.5;
 
 
     static double P = 200;
@@ -68,22 +68,31 @@ public class RedAuto extends OpMode {
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
 
-    private final Pose start = poseFactory.of(56, 8, -90);
-    private final Pose path1 = poseFactory.of(13.94, 93.1, -90);
-    private final Pose path1Control1 = poseFactory.of(18.4292, 42.87, 0);
+
+    private final Pose start = poseFactory.of(58.0319, 1.2946, -90);
+    private final Pose point1 = poseFactory.of(57.9289, 22.3018, -90);
+    private final Pose path1 = poseFactory.of(11.2971, 89.4403, -90);
+    private final Pose path1Control1 = poseFactory.of(18.4292, 42.8738, 0);
 
     public Path path1() {
-        return Paths.curve(start, path1Control1, path1).constant(path1);
+        return Paths.line(start, point1).constant(point1);
+    }
+
+    public Path path2() {
+        return Paths.curve(point1, path1Control1, path1).constant(path1);
     }
 
 
     public Command autoRoutine() {
         return sequential(
+                FlyWheel(curTargetVelocity),
+                follow(follower, path1()),
                 stop(0.5),
-                Shooter,
-                waitMs(5000),
-                FlyWheel(0),
-                follow(follower, path1())
+                waitMs(flickTime),
+                revolverShoot,
+                follow(follower, path2()),
+                end
+
 
 
         );
@@ -121,13 +130,24 @@ public class RedAuto extends OpMode {
 
     private Command revolverShoot = sequential(
             intakeBall(-1),
-            transfers(1)
+            transfers(1),
+            waitMs(5000),
+            arm(0.55),
+            waitMs(2000)
 
+
+    );
+
+    private Command end = sequential(
+            intakeBall(0),
+            transfers(1),
+            waitMs(2000),
+            arm(0)
     );
 
     Command Shooter = sequential(
             FlyWheel(curTargetVelocity),
-            waitMs(3000),
+            waitMs(flickTime),
             revolverShoot
     );
 
@@ -193,13 +213,14 @@ public class RedAuto extends OpMode {
     public void loop() {
         // The follower needs to be updated every loop
         follower.update();
-        Scheduler.execute();
         UpdateShooter();
+        Scheduler.execute();
         turret.updateTracking();
 
-        telemetryData.addData("X", follower.pose().x());
-        telemetryData.addData("Y", follower.pose().y());
-        telemetryData.addData("Heading", follower.pose().heading());
+        double curVelocity = Motortop.getVelocity();
+        double error = curTargetVelocity - curVelocity;
+        telemetryData.addData("Current Velocity", curVelocity);
+        telemetryData.addData("Error", error);
         telemetryData.update();
     }
 }

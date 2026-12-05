@@ -7,7 +7,7 @@ import org.firstinspires.ftc.teamcode.Prism.Color;
 import org.firstinspires.ftc.teamcode.Prism.GoBildaPrismDriver;
 import org.firstinspires.ftc.teamcode.Prism.PrismAnimations;
 
-@Configurable
+//@Configurable
 public class PrismSystem {
 
     private GoBildaPrismDriver prism;
